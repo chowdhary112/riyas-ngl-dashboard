@@ -2,858 +2,270 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>RIYAS NGL — Project Control Dashboard · Week 169</title>
-<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@400;500;600;700&family=Barlow:wght@300;400;500;600&family=Barlow+Condensed:wght@400;500;600;700&display=swap" rel="stylesheet">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>RIYAS NGL — Project Control & D-TWIN KPI Dashboard · Week 169</title>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
 <style>
-  :root{
-    --bg:#edf1f7;--panel:#ffffff;--navy:#0d2137;--blue:#1a4a8a;
-    --accent:#0077b6;--accent2:#005f99;--green:#0a9e8a;
-    --red:#d62839;--gold:#e07b20;--text:#1a2b3c;
-    --muted:#5a7a96;--border:#dce6f0;
-    --shadow:0 2px 12px rgba(0,60,120,0.08);
-    --shadow2:0 4px 24px rgba(0,60,120,0.13);
-  }
-  *{box-sizing:border-box;margin:0;padding:0}
-  body{background:var(--bg);color:var(--text);font-family:'Barlow',sans-serif;min-height:100vh}
-
-  .header{
-    background:linear-gradient(135deg,#0d2137 0%,#1a4a8a 100%);
-    padding:0 32px;display:flex;align-items:center;justify-content:space-between;
-    height:70px;box-shadow:0 4px 20px rgba(0,30,80,0.28);position:sticky;top:0;z-index:100;
-  }
-  .header-left{display:flex;align-items:center;gap:16px}
-  .logo-badge{
-    width:46px;height:46px;border-radius:8px;
-    background:rgba(255,255,255,0.14);border:2px solid rgba(255,255,255,0.28);
-    display:flex;align-items:center;justify-content:center;
-    font-family:'Rajdhani',sans-serif;font-size:17px;font-weight:700;color:#fff;letter-spacing:1px;
-  }
-  .header-title{font-family:'Rajdhani',sans-serif;font-size:21px;font-weight:700;letter-spacing:2px;color:#fff}
-  .header-sub{font-size:11px;color:rgba(255,255,255,0.6);letter-spacing:1.5px;text-transform:uppercase;margin-top:2px}
-  .header-right{display:flex;align-items:center;gap:20px}
-  .report-tag{
-    background:rgba(255,255,255,0.12);border:1px solid rgba(255,255,255,0.28);
-    padding:6px 18px;border-radius:6px;font-family:'Barlow Condensed',sans-serif;font-size:13px;letter-spacing:1px;color:#fff;
-  }
-  .cutoff{font-size:11px;color:rgba(255,255,255,0.6);text-align:right}
-  .cutoff strong{color:#fff;font-size:14px;display:block}
-
-  .main{padding:22px 28px;max-width:1680px;margin:0 auto}
-
-  .section-title{
-    font-family:'Rajdhani',sans-serif;font-size:11px;font-weight:700;
-    letter-spacing:3px;text-transform:uppercase;color:var(--accent);
-    border-left:3px solid var(--accent);padding-left:10px;margin-bottom:14px;margin-top:26px;
-  }
-
-  .status-row{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:4px}
-  .chip{font-family:'Barlow Condensed',sans-serif;font-size:11px;font-weight:600;
-    letter-spacing:.8px;padding:4px 13px;border-radius:20px;border:1px solid currentColor}
-  .chip-blue{color:#0077b6;background:rgba(0,119,182,0.08)}
-  .chip-green{color:#0a9e8a;background:rgba(10,158,138,0.08)}
-  .chip-red{color:#d62839;background:rgba(214,40,57,0.08)}
-  .chip-gold{color:#e07b20;background:rgba(224,123,32,0.08)}
-  .chip-teal{color:#0077b6;background:rgba(0,119,182,0.08)}
-
-  .kpi-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:14px}
-  .kpi{
-    background:var(--panel);border:1px solid var(--border);border-radius:10px;
-    padding:16px 18px;position:relative;overflow:hidden;
-    box-shadow:var(--shadow);transition:transform .2s,box-shadow .2s;
-  }
-  .kpi:hover{transform:translateY(-2px);box-shadow:var(--shadow2)}
-  .kpi::before{content:'';position:absolute;top:0;left:0;right:0;height:4px;
-    background:linear-gradient(90deg,var(--accent2),var(--accent))}
-  .kpi.green::before{background:linear-gradient(90deg,#067a6a,var(--green))}
-  .kpi.red::before{background:linear-gradient(90deg,#9e1020,var(--red))}
-  .kpi.gold::before{background:linear-gradient(90deg,#a85a0a,var(--gold))}
-  .kpi-label{font-size:10px;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted);margin-bottom:8px}
-  .kpi-value{font-family:'Rajdhani',sans-serif;font-size:30px;font-weight:700;line-height:1;color:var(--text)}
-  .kpi-sub{font-size:11px;color:var(--muted);margin-top:6px}
-  .kpi-delta{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:600;padding:2px 8px;border-radius:3px;margin-top:5px}
-  .kpi-delta.neg{background:rgba(214,40,57,.1);color:var(--red)}
-  .kpi-delta.pos{background:rgba(10,158,138,.1);color:var(--green)}
-
-  .pbar-track{height:6px;background:#e8eef5;border-radius:3px;overflow:hidden;margin-top:4px}
-  .pbar-fill{height:100%;border-radius:3px;transition:width 1.3s cubic-bezier(.4,0,.2,1)}
-  .fill-blue{background:linear-gradient(90deg,var(--accent2),var(--accent))}
-  .fill-green{background:linear-gradient(90deg,#067a6a,var(--green))}
-  .fill-gold{background:linear-gradient(90deg,#a85a0a,var(--gold))}
-  .fill-red{background:linear-gradient(90deg,#9e1020,var(--red))}
-
-  .panel{background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:20px;box-shadow:var(--shadow)}
-  .panel-title{font-family:'Rajdhani',sans-serif;font-size:13px;font-weight:700;
-    letter-spacing:1.5px;text-transform:uppercase;color:var(--navy);margin-bottom:16px;display:flex;align-items:center;gap:8px}
-  .panel-title .dot{width:8px;height:8px;border-radius:50%;background:var(--accent);flex-shrink:0}
-
-  .two-col{display:grid;grid-template-columns:1fr 1fr;gap:18px}
-  .three-col{display:grid;grid-template-columns:1fr 1fr 1fr;gap:18px}
-
-  /* BUILDING TABLE */
-  .bld-table{width:100%;border-collapse:collapse}
-  .bld-table th{font-size:9px;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted);
-    padding:7px 8px;border-bottom:2px solid var(--border);text-align:left;
-    font-weight:600;background:#f8fafd;position:sticky;top:0;z-index:1}
-  .bld-table td{padding:6px 8px;font-size:11.5px;border-bottom:1px solid #f0f4f8;vertical-align:middle}
-  .bld-table tr:hover td{background:#f4f8fd}
-  .pct{font-family:'Barlow Condensed',sans-serif;font-size:13px;font-weight:600}
-  .ahead{color:var(--green)}.behind{color:var(--gold)}.critical{color:var(--red)}
-  .spi-badge{font-size:10px;font-weight:600;padding:2px 7px;border-radius:4px;display:inline-block}
-  .spi-good{background:#d1f5f0;color:#056b5c}
-  .spi-warn{background:#fef3e2;color:#a85a0a}
-  .spi-bad{background:#fde8ea;color:#9e1020}
-  .spi-na{background:#f0f4f8;color:var(--muted)}
-  .mini-bar{height:5px;border-radius:3px;overflow:hidden;position:relative;background:#e8eef5;margin-top:3px}
-  .mini-plan{height:100%;background:rgba(0,119,182,0.28);position:absolute;border-radius:3px}
-  .mini-act{height:100%;position:absolute;border-radius:3px}
-
-  .chart-wrap{position:relative;height:220px}
-  .chart-wrap.tall{height:285px}
-
-  .proc-row{display:flex;align-items:center;gap:12px;padding:9px 0;border-bottom:1px solid #f0f4f8}
-  .proc-name{flex:1;font-size:12px;color:var(--text)}
-  .proc-pct{font-family:'Barlow Condensed',sans-serif;font-size:14px;font-weight:600;min-width:52px;text-align:right}
-  .proc-bar{flex:2;height:7px;background:#e8eef5;border-radius:4px;overflow:hidden}
-  .proc-fill{height:100%;border-radius:4px}
-
-  .stat-box{background:#f4f8fd;border:1px solid var(--border);border-radius:8px;padding:12px;text-align:center}
-  .stat-label{font-size:9px;letter-spacing:1.2px;text-transform:uppercase;color:var(--muted);margin-bottom:4px}
-  .stat-val{font-family:'Rajdhani',sans-serif;font-size:20px;font-weight:700;color:var(--navy)}
-
-  /* IMPROVEMENT BADGE */
-  .impr{display:inline-flex;align-items:center;gap:4px;font-size:10px;font-weight:700;
-    padding:2px 7px;border-radius:3px;background:rgba(10,158,138,0.12);color:var(--green)}
-
-  .alert-box{background:#fff5f5;border:1px solid #f5c0c5;border-radius:8px;
-    padding:10px 14px;margin-bottom:8px;display:flex;align-items:flex-start;gap:10px}
-  .alert-box.warn{background:#fffbf0;border-color:#f0d080}
-  .alert-box.good{background:#f0fbf8;border-color:#a0ddd4}
-  .alert-icon{font-size:16px;flex-shrink:0;margin-top:1px}
-  .alert-text{font-size:11.5px;color:var(--text);line-height:1.5}
-  .alert-text strong{color:var(--red)}
-  .alert-box.warn .alert-text strong{color:#a85a0a}
-  .alert-box.good .alert-text strong{color:var(--green)}
-
-  .timeline{position:relative;padding-left:18px}
-  .timeline::before{content:'';position:absolute;left:6px;top:0;bottom:0;width:2px;
-    background:linear-gradient(to bottom,var(--accent),transparent)}
-  .tl-item{position:relative;padding:7px 0 7px 20px;border-bottom:1px solid #f0f4f8}
-  .tl-item::before{content:'';position:absolute;left:-12px;top:13px;
-    width:10px;height:10px;border-radius:50%;border:2px solid var(--accent);background:#fff}
-  .tl-item.done::before{background:var(--green);border-color:var(--green)}
-  .tl-item.active::before{background:var(--gold);border-color:var(--gold)}
-  .tl-item.late::before{background:var(--red);border-color:var(--red)}
-  .tl-name{font-size:12px;font-weight:600;color:var(--text)}
-  .tl-date{font-size:10px;color:var(--muted);margin-top:1px}
-  .tl-status{font-size:10px;font-weight:600;margin-top:2px}
-
-  .sum-table{width:100%;border-collapse:collapse}
-  .sum-table th{font-size:9px;letter-spacing:1.5px;text-transform:uppercase;
-    color:#fff;padding:9px 10px;background:var(--blue);text-align:center;font-weight:600}
-  .sum-table td{padding:8px 10px;font-size:11px;text-align:center;border-bottom:1px solid #f0f4f8}
-  .sum-table tr:nth-child(even) td{background:#f8fafd}
-  .sum-table tr:last-child td{background:#edf3fb;font-weight:700;font-size:12px}
-  .var-pos{color:var(--green);font-weight:700}
-  .var-neg{color:var(--red);font-weight:700}
-
-  .footer{text-align:center;padding:22px;color:var(--muted);font-size:11px;letter-spacing:1px;
-    border-top:1px solid var(--border);margin-top:32px;background:#fff}
-
-  @keyframes fadeUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
-  @keyframes pulse{0%,100%{opacity:1}50%{opacity:.35}}
-  .fi{animation:fadeUp .45s ease forwards;opacity:0}
-  .fi:nth-child(1){animation-delay:.05s}.fi:nth-child(2){animation-delay:.1s}
-  .fi:nth-child(3){animation-delay:.15s}.fi:nth-child(4){animation-delay:.2s}
-  .fi:nth-child(5){animation-delay:.25s}.fi:nth-child(6){animation-delay:.3s}
-  .live{width:7px;height:7px;border-radius:50%;background:var(--green);display:inline-block;animation:pulse 1.5s infinite}
+:root{--bg:#edf1f7;--panel:#fff;--navy:#0d2137;--blue:#1a4a8a;--accent:#0077b6;--accent2:#005f99;--green:#0a9e8a;--red:#d62839;--gold:#e07b20;--text:#1a2b3c;--muted:#5a7a96;--border:#dce6f0;--shadow:0 2px 12px rgba(0,60,120,.08)}
+*{box-sizing:border-box;margin:0;padding:0} body{background:var(--bg);color:var(--text);font-family:Arial,sans-serif;min-height:100vh}
+.header{background:linear-gradient(135deg,#0d2137,#1a4a8a);padding:14px 28px;display:flex;align-items:center;justify-content:space-between;gap:20px;position:sticky;top:0;z-index:100;box-shadow:0 4px 20px rgba(0,30,80,.28)}
+.header-title{font-size:20px;font-weight:700;letter-spacing:1px;color:#fff} .header-sub{font-size:11px;color:#c9d8e8;margin-top:4px}
+.report-tag{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.28);padding:7px 13px;border-radius:6px;color:#fff;font-size:12px}
+.actions{display:flex;gap:8px;flex-wrap:wrap} button{border:1px solid rgba(255,255,255,.35);background:#fff;color:var(--navy);border-radius:6px;padding:8px 12px;font-weight:700;cursor:pointer}
+.main{padding:20px 26px;max-width:1700px;margin:auto} .section-title{font-size:11px;font-weight:700;letter-spacing:2px;color:var(--accent);border-left:3px solid var(--accent);padding-left:9px;margin:24px 0 12px}
+.kpi-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:12px} .kpi{background:var(--panel);border:1px solid var(--border);border-radius:10px;padding:15px;box-shadow:var(--shadow);position:relative;overflow:hidden} .kpi:before{content:"";position:absolute;left:0;right:0;top:0;height:4px;background:var(--accent)} .kpi.green:before{background:var(--green)} .kpi.red:before{background:var(--red)} .kpi.gold:before{background:var(--gold)} .label{font-size:10px;letter-spacing:1px;text-transform:uppercase;color:var(--muted)} .value{font-size:28px;font-weight:800;margin-top:7px} .sub{font-size:10px;color:var(--muted);margin-top:6px} .delta{display:inline-block;margin-top:7px;padding:3px 7px;border-radius:4px;font-size:10px;font-weight:700} .bad{background:#fde8ea;color:#9e1020} .good{background:#dff6f1;color:#056b5c} .warn{background:#fff2df;color:#a85a0a} .neutral{background:#edf3fb;color:#24547e}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px} .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px} .panel{background:#fff;border:1px solid var(--border);border-radius:10px;padding:17px;box-shadow:var(--shadow)} .panel h3{font-size:13px;margin-bottom:13px;color:var(--navy)} .chart{height:290px;position:relative} .chart.small{height:220px}
+table{width:100%;border-collapse:collapse} th{font-size:9px;text-transform:uppercase;letter-spacing:1px;background:var(--blue);color:#fff;padding:8px} td{font-size:11px;padding:7px 8px;border-bottom:1px solid #edf2f7} tr:nth-child(even) td{background:#f8fafd}
+.status{font-weight:700} .ok{color:var(--green)} .warnText{color:var(--gold)} .badText{color:var(--red)} .na{color:var(--muted)}
+.bar{height:7px;background:#e8eef5;border-radius:4px;overflow:hidden} .fill{height:100%;border-radius:4px} .mini{font-size:9px;color:var(--muted);margin-top:4px}
+.alert{border:1px solid #f1c1c6;background:#fff7f7;border-radius:8px;padding:10px;margin-bottom:8px;font-size:11px} .alert strong{color:var(--red)}
+.kpi-matrix td:first-child{font-weight:700} .badge{display:inline-block;padding:3px 7px;border-radius:4px;font-size:9px;font-weight:700} .badge.ok{background:#dff6f1} .badge.warn{background:#fff2df} .badge.bad{background:#fde8ea} 
+.note{font-size:10px;color:var(--muted);line-height:1.5} .source{font-size:10px;color:#3c5b77;background:#f5f8fb;border:1px solid var(--border);border-radius:7px;padding:10px}
+.footer{text-align:center;padding:20px;color:var(--muted);font-size:10px;border-top:1px solid var(--border);margin-top:28px;background:#fff}
+@media(max-width:1200px){.kpi-grid{grid-template-columns:repeat(3,1fr)}.grid3{grid-template-columns:1fr}}
+@media(max-width:800px){.header{flex-direction:column;align-items:flex-start}.grid2{grid-template-columns:1fr}.kpi-grid{grid-template-columns:repeat(2,1fr)}}
+@media print{.header{position:static}.actions{display:none}body{background:#fff}.panel,.kpi{box-shadow:none}}
 </style>
 </head>
 <body>
-
-<!-- ══════ HEADER ══════ -->
 <div class="header">
-  <div class="header-left">
-    <div class="logo-badge">ISF</div>
-    <div>
-      <div class="header-title">RIYAS NGL FRACTIONATION FACILITIES — ISF</div>
-      <div class="header-sub">Sinohydro Corporation Limited &nbsp;·&nbsp; Project Control Dashboard</div>
-    </div>
+  <div>
+    <div class="header-title">RIYAS NGL FRACTIONATION FACILITIES — ISF</div>
+    <div class="header-sub">Project Control Dashboard + Saudi Aramco D-TWIN KPI Reporting View</div>
   </div>
-  <div class="header-right">
-    <div class="report-tag">WEEK <strong style="font-size:18px">169</strong>&nbsp;|&nbsp;WK NO. 151</div>
-    <div class="cutoff"><strong>29 AUG 2026</strong>Cut-off Date</div>
+  <div class="actions">
+    <span class="report-tag">WEEK 169 · CUT-OFF 29-AUG-2026</span>
+    <button onclick="window.print()">Print / PDF</button>
+    <button onclick="exportKPI()">Export KPI CSV</button><button onclick="exportCFIHOSExceptions()">CFIHOS Exceptions</button>
   </div>
 </div>
 
 <div class="main">
-
-  <!-- STATUS STRIP -->
-  <div class="section-title" style="margin-top:10px">PROJECT STATUS OVERVIEW</div>
-  <div class="status-row">
-    <span class="chip chip-blue">CONTRACT: ACTIVE</span>
-    <span class="chip chip-red">OVERALL DELAY: &minus;7.03%</span>
-    <span class="chip chip-green">ENGINEERING: 100% COMPLETE ✓</span>
-    <span class="chip chip-gold">PROCUREMENT: 95.82% ACTUAL</span>
-    <span class="chip chip-red">CONSTRUCTION: &minus;10.29% BEHIND PLAN</span>
-    <span class="chip chip-blue">DAYS REMAINING: 163</span>
-    <span class="chip chip-gold">SPI: 0.896</span>
-    <span class="chip chip-green">ROAD WORKS: ▲+13.4% THIS WEEK</span>
-  </div>
-
-  <!-- KPI CARDS -->
-  <div class="kpi-grid" style="margin-top:14px">
-
-    <div class="kpi fi">
-      <div class="kpi-label">Overall Progress</div>
-      <div class="kpi-value" style="color:var(--accent)">92.5<span style="font-size:15px">%</span></div>
-      <div style="display:flex;justify-content:space-between;font-size:10px;color:var(--muted);margin-top:8px">
-        <span>Actual</span><span>Plan: 99.49%</span>
-      </div>
-      <div class="pbar-track"><div class="pbar-fill fill-blue" style="width:92.5%"></div></div>
-      <span class="kpi-delta neg">▼ &minus;7.03% vs Plan</span>
-    </div>
-
-    <div class="kpi green fi">
-      <div class="kpi-label">Engineering</div>
-      <div class="kpi-value" style="color:var(--green)">100<span style="font-size:15px">%</span></div>
-      <div class="pbar-track" style="margin-top:8px"><div class="pbar-fill fill-green" style="width:100%"></div></div>
-      <span class="kpi-delta pos">✓ COMPLETE</span>
-    </div>
-
-    <div class="kpi gold fi">
-      <div class="kpi-label">Procurement</div>
-      <div class="kpi-value" style="color:var(--gold)">95.8<span style="font-size:15px">%</span></div>
-      <div style="display:flex;justify-content:space-between;font-size:10px;color:var(--muted);margin-top:8px">
-        <span>Actual</span><span>Plan: 100%</span>
-      </div>
-      <div class="pbar-track"><div class="pbar-fill fill-gold" style="width:95.8%"></div></div>
-      <span class="kpi-delta neg">▼ &minus;4.18%</span>
-    </div>
-
-    <div class="kpi red fi">
-      <div class="kpi-label">Construction</div>
-      <div class="kpi-value" style="color:var(--gold)">88.7<span style="font-size:15px">%</span></div>
-      <div style="display:flex;justify-content:space-between;font-size:10px;color:var(--muted);margin-top:8px">
-        <span>Actual</span><span>Plan: 98.98%</span>
-      </div>
-      <div class="pbar-track"><div class="pbar-fill fill-gold" style="width:88.7%"></div></div>
-      <span class="kpi-delta neg">▼ &minus;10.29%</span>
-    </div>
-
-    <div class="kpi fi">
-      <div class="kpi-label">SPI (Construction)</div>
-      <div class="kpi-value" style="color:var(--red)">0.896</div>
-      <div class="kpi-sub">Schedule Perf. Index</div>
-      <span class="kpi-delta neg">▼ Below Target 1.00</span>
-    </div>
-
-    <div class="kpi fi">
-      <div class="kpi-label">Days Elapsed / Remaining</div>
-      <div class="kpi-value" style="font-size:22px;color:var(--navy)">1,054<span style="font-size:13px;color:var(--muted)">/</span>163</div>
-      <div class="pbar-track" style="margin-top:10px">
-        <div class="pbar-fill fill-blue" style="width:86.6%"></div>
-      </div>
-      <div class="kpi-sub">Start: 10-Oct-2023 &nbsp;·&nbsp; End: 08-Feb-2027</div>
-    </div>
-
-  </div>
-
-  <!-- PROGRESS ANALYSIS -->
-  <div class="section-title">PROGRESS ANALYSIS</div>
-  <div class="two-col">
-
-    <div class="panel">
-      <div class="panel-title"><span class="dot"></span>Overall Progress S-Curve (Cumulative %)</div>
-      <div class="chart-wrap tall"><canvas id="scurveChart"></canvas></div>
-    </div>
-
-    <div class="panel">
-      <div class="panel-title"><span class="dot" style="background:var(--gold)"></span>Plan vs Actual — Key Construction Fronts</div>
-      <div class="chart-wrap tall"><canvas id="radarChart"></canvas></div>
-    </div>
-
-  </div>
-
-  <!-- RESOURCES & PROCUREMENT -->
-  <div class="section-title">RESOURCES & PROCUREMENT</div>
-  <div class="three-col">
-
-    <!-- MANPOWER -->
-    <div class="panel">
-      <div class="panel-title"><span class="dot" style="background:var(--green)"></span>Manpower &amp; Man-Hours</div>
-      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px">
-        <div class="stat-box">
-          <div class="stat-label">Manpower Plan</div>
-          <div class="stat-val" style="color:var(--accent)">77</div>
-        </div>
-        <div class="stat-box">
-          <div class="stat-label">Man-Hrs Cumul.</div>
-          <div class="stat-val" style="color:var(--green)">1.895M</div>
-        </div>
-        <div class="stat-box">
-          <div class="stat-label">Man-Hrs This Week</div>
-          <div class="stat-val" style="color:var(--gold)">4,643</div>
-        </div>
-        <div class="stat-box">
-          <div class="stat-label">Total Budgeted</div>
-          <div class="stat-val" style="color:var(--red)">2.136M</div>
-        </div>
-      </div>
-      <div style="font-family:'Rajdhani',sans-serif;font-size:10px;font-weight:700;letter-spacing:1px;color:var(--muted);margin-bottom:8px;text-transform:uppercase">Monthly Manpower Trend</div>
-      <div class="chart-wrap" style="height:130px"><canvas id="manpowerChart"></canvas></div>
-    </div>
-
-    <!-- PROCUREMENT -->
-    <div class="panel">
-      <div class="panel-title"><span class="dot" style="background:var(--gold)"></span>Procurement Progress by Category</div>
-      <div class="proc-row">
-        <span class="proc-name">Engineered Equipment — Inspectable</span>
-        <span class="proc-pct" style="color:var(--gold)">98.1%</span>
-        <div class="proc-bar"><div class="proc-fill" style="width:98.1%;background:linear-gradient(90deg,#a85a0a,var(--gold))"></div></div>
-      </div>
-      <div class="proc-row">
-        <span class="proc-name">Engineered Equipment — Non-Inspectable</span>
-        <span class="proc-pct" style="color:var(--gold)">94.2%</span>
-        <div class="proc-bar"><div class="proc-fill" style="width:94.2%;background:linear-gradient(90deg,#a85a0a,var(--gold))"></div></div>
-      </div>
-      <div class="proc-row">
-        <span class="proc-name">Civil / Structural Materials</span>
-        <span class="proc-pct" style="color:var(--green)">100%</span>
-        <div class="proc-bar"><div class="proc-fill" style="width:100%;background:linear-gradient(90deg,#067a6a,var(--green))"></div></div>
-      </div>
-      <div class="proc-row">
-        <span class="proc-name">Pre-Engineered Steel Buildings</span>
-        <span class="proc-pct" style="color:var(--green)">100%</span>
-        <div class="proc-bar"><div class="proc-fill" style="width:100%;background:linear-gradient(90deg,#067a6a,var(--green))"></div></div>
-      </div>
-      <div class="proc-row">
-        <span class="proc-name">Overall Procurement</span>
-        <span class="proc-pct" style="color:var(--gold)">95.8%</span>
-        <div class="proc-bar"><div class="proc-fill" style="width:95.8%;background:linear-gradient(90deg,var(--accent2),var(--accent))"></div></div>
-      </div>
-      <div style="margin-top:14px;background:#f8fafd;border-radius:8px;padding:12px">
-        <div style="display:flex;justify-content:space-between;font-size:10px;color:var(--muted);margin-bottom:5px">
-          <span>Plan Cumulative: 100.0%</span><span>Actual: 95.82%</span>
-        </div>
-        <div style="position:relative;height:10px;background:#e8eef5;border-radius:5px;overflow:hidden">
-          <div style="position:absolute;height:100%;width:100%;background:rgba(0,119,182,0.18);border-radius:5px"></div>
-          <div style="position:absolute;height:100%;width:95.82%;background:linear-gradient(90deg,var(--accent2),var(--accent));border-radius:5px"></div>
-        </div>
-        <div style="text-align:center;margin-top:6px;font-size:10px;color:var(--red);font-weight:600">▼ Variance: &minus;4.18% &nbsp;|&nbsp; <span style="color:var(--green)">▲ Improved from &minus;4.35% last week</span></div>
-      </div>
-    </div>
-
-    <!-- WEEKLY CONSTRUCTION -->
-    <div class="panel">
-      <div class="panel-title"><span class="dot" style="background:var(--accent)"></span>Construction Weekly Progress</div>
-      <div class="chart-wrap" style="height:195px"><canvas id="weeklyChart"></canvas></div>
-      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:12px">
-        <div class="stat-box">
-          <div class="stat-label">Prev Wk Plan</div>
-          <div class="stat-val" style="font-size:15px;color:var(--accent)">98.68%</div>
-        </div>
-        <div class="stat-box">
-          <div class="stat-label">This Wk Actual</div>
-          <div class="stat-val" style="font-size:15px;color:var(--gold)">0.17%</div>
-        </div>
-        <div class="stat-box" style="background:#fde8ea;border-color:#f5c0c5">
-          <div class="stat-label" style="color:var(--red)">Variance</div>
-          <div class="stat-val" style="font-size:15px;color:var(--red)">&minus;0.14%</div>
-        </div>
-      </div>
-    </div>
-
-  </div>
-
-  <!-- CRITICAL ALERTS -->
-  <div class="section-title">ITEMS STATUS — CRITICAL / WATCH / IMPROVED</div>
-  <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin-bottom:4px">
-    <div class="alert-box good">
-      <div class="alert-icon">✅</div>
-      <div class="alert-text"><strong>Road Works — MAJOR RECOVERY</strong> — Actual jumped from 36.28% → <strong style="color:var(--green)">49.65%</strong> this week (+13.4%). Significant progress achieved.</div>
-    </div>
-    <div class="alert-box good">
-      <div class="alert-icon">✅</div>
-      <div class="alert-text"><strong>Hose Drying Shelter — IMPROVING</strong> — 85.42% → <strong style="color:var(--green)">90.46%</strong> (+5.0%). On track for near completion.</div>
-    </div>
-    <div class="alert-box good">
-      <div class="alert-icon">✅</div>
-      <div class="alert-text"><strong>Procurement Improving</strong> — Variance narrowed from &minus;4.35% → <strong style="color:var(--green)">&minus;4.18%</strong>. Consistent weekly deliveries continuing.</div>
-    </div>
-    <div class="alert-box">
-      <div class="alert-icon">🚨</div>
-      <div class="alert-text"><strong>Land Scapes &amp; Hardscape</strong> — Plan 100% | Actual <strong>21.46%</strong> | Variance <strong>&minus;78.5%</strong>. Critically behind — urgent acceleration needed.</div>
-    </div>
-    <div class="alert-box">
-      <div class="alert-icon">🚨</div>
-      <div class="alert-text"><strong>Heavy Equipment Parking</strong> — Plan 100% | Actual <strong>35.73%</strong> | Variance <strong>&minus;64.3%</strong>. No significant movement — escalation required.</div>
-    </div>
-    <div class="alert-box">
-      <div class="alert-icon">🚨</div>
-      <div class="alert-text"><strong>Ambulance Parking (Clinic)</strong> — Plan 100% | Actual <strong>40.27%</strong> | Variance <strong>&minus;59.7%</strong>. Critical operational dependency.</div>
-    </div>
-    <div class="alert-box">
-      <div class="alert-icon">🚨</div>
-      <div class="alert-text"><strong>Helipad Area</strong> — Plan 100% | Actual <strong>60.90%</strong> | Variance <strong>&minus;39.1%</strong>. Contract completion at risk — no meaningful progress.</div>
-    </div>
-    <div class="alert-box">
-      <div class="alert-icon">🚨</div>
-      <div class="alert-text"><strong>Sanitary Liftstation</strong> — Plan 100% | Actual <strong>66.55%</strong> | Variance <strong>&minus;33.5%</strong>. Utility handover impact growing.</div>
-    </div>
-    <div class="alert-box warn">
-      <div class="alert-icon">⚠️</div>
-      <div class="alert-text"><strong>Road Works</strong> — Improved to 49.65% but Plan 100% | Variance still <strong style="color:#a85a0a">&minus;50.4%</strong>. Recovery must be sustained urgently.</div>
-    </div>
-  </div>
-
-  <!-- BUILDING COMPLETION -->
-  <div class="section-title">CONSTRUCTION — BUILDING &amp; FACILITY COMPLETION STATUS (LEVEL 2)</div>
-  <div class="two-col">
-
-    <div class="panel">
-      <div class="panel-title"><span class="dot"></span>Facilities Progress — Plan vs Actual (Top 16)</div>
-      <div class="chart-wrap" style="height:370px"><canvas id="buildingChart"></canvas></div>
-    </div>
-
-    <div class="panel">
-      <div class="panel-title"><span class="dot" style="background:var(--gold)"></span>All Facilities Completion Detail</div>
-      <div style="overflow-y:auto;max-height:390px">
-        <table class="bld-table">
-          <thead>
-            <tr>
-              <th>#</th>
-              <th>Building / Facility</th>
-              <th>Plan%</th>
-              <th>Actual%</th>
-              <th>SPI</th>
-              <th style="width:85px">Status Bar</th>
-            </tr>
-          </thead>
-          <tbody id="bldTbody"></tbody>
-        </table>
-      </div>
-    </div>
-
-  </div>
-
-  <!-- LEVEL-4 FRONTS -->
-  <div class="section-title">CONS LEVEL-4 — CONSTRUCTION FRONTS BREAKDOWN</div>
-  <div class="two-col">
-
-    <div class="panel">
-      <div class="panel-title"><span class="dot" style="background:var(--green)"></span>Construction Fronts — Actual vs Plan Cumulative</div>
-      <div class="chart-wrap tall"><canvas id="frontsChart"></canvas></div>
-    </div>
-
-    <div class="panel">
-      <div class="panel-title"><span class="dot" style="background:var(--accent)"></span>Project Milestones &amp; Timeline</div>
-      <div class="timeline">
-        <div class="tl-item done">
-          <div class="tl-name">Engineering Complete</div>
-          <div class="tl-date">Oct 2023 – Feb 2024</div>
-          <div class="tl-status" style="color:var(--green)">✓ 100% COMPLETE</div>
-        </div>
-        <div class="tl-item done">
-          <div class="tl-name">Mobilization &amp; TCF</div>
-          <div class="tl-date">Oct 2023 – Oct 2024</div>
-          <div class="tl-status" style="color:var(--green)">✓ 99.99% COMPLETE</div>
-        </div>
-        <div class="tl-item done">
-          <div class="tl-name">Precast Work</div>
-          <div class="tl-date">Oct 2024 – Jul 2025</div>
-          <div class="tl-status" style="color:var(--green)">✓ 100% COMPLETE</div>
-        </div>
-        <div class="tl-item done">
-          <div class="tl-name">Underground Utilities Corridors</div>
-          <div class="tl-date">Nov 2024 – Jan 2026</div>
-          <div class="tl-status" style="color:var(--green)">✓ Plan 100% | Actual 99.37%</div>
-        </div>
-        <div class="tl-item active">
-          <div class="tl-name">Admin Building</div>
-          <div class="tl-date">Jul 2024 – Aug 2026</div>
-          <div class="tl-status" style="color:var(--gold)">⟳ Plan 100% | Actual 86.12% ▼&minus;13.9%</div>
-        </div>
-        <div class="tl-item late">
-          <div class="tl-name">Fire Station Building</div>
-          <div class="tl-date">Jul 2024 – Aug 2026</div>
-          <div class="tl-status" style="color:var(--red)">⚠ Plan 100% | Actual 84.95% ▼&minus;15.1%</div>
-        </div>
-        <div class="tl-item late">
-          <div class="tl-name">Sanitary Liftstation</div>
-          <div class="tl-date">Oct 2024 – Aug 2026</div>
-          <div class="tl-status" style="color:var(--red)">⚠ Plan 100% | Actual 66.55% ▼&minus;33.5%</div>
-        </div>
-        <div class="tl-item late">
-          <div class="tl-name">Helipad Area</div>
-          <div class="tl-date">Oct 2024 – Nov 2025</div>
-          <div class="tl-status" style="color:var(--red)">⚠ Plan 100% | Actual 60.90% ▼&minus;39.1%</div>
-        </div>
-        <div class="tl-item active">
-          <div class="tl-name">Road Works ↑ RECOVERING</div>
-          <div class="tl-date">In Progress</div>
-          <div class="tl-status" style="color:var(--gold)">⟳ Plan 100% | Actual 49.65% ▲+13.4% this wk</div>
-        </div>
-        <div class="tl-item late">
-          <div class="tl-name">Land Scapes &amp; Hardscape</div>
-          <div class="tl-date">In Progress</div>
-          <div class="tl-status" style="color:var(--red)">⚠ Plan 100% | Actual 21.46% ▼&minus;78.5%</div>
-        </div>
-        <div class="tl-item active">
-          <div class="tl-name">Procurement Completion</div>
-          <div class="tl-date">Target: Aug 2026</div>
-          <div class="tl-status" style="color:var(--gold)">⟳ 95.82% Actual ▲ Improving</div>
-        </div>
-        <div class="tl-item">
-          <div class="tl-name">Contract Completion</div>
-          <div class="tl-date">08 February 2027</div>
-          <div class="tl-status" style="color:var(--muted)">163 days remaining</div>
-        </div>
-      </div>
-    </div>
-
-  </div>
-
-  <!-- ENGINEERING -->
-  <div class="section-title">ENGINEERING PROGRESS REPORT</div>
-  <div class="three-col">
-
-    <div class="panel">
-      <div class="panel-title"><span class="dot" style="background:var(--green)"></span>Engineering Phases — Budget Distribution</div>
-      <div class="chart-wrap" style="height:200px"><canvas id="engDonut"></canvas></div>
-    </div>
-
-    <div class="panel" style="grid-column:span 2">
-      <div class="panel-title"><span class="dot"></span>Engineering Package Submissions — Budgeted Labor Units</div>
-      <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:12px">
-        <div class="stat-box" style="border-color:rgba(0,119,182,0.25)">
-          <div class="stat-label">Total Budgeted Hrs</div>
-          <div class="stat-val" style="color:var(--accent)">79,175</div>
-        </div>
-        <div class="stat-box" style="background:#d1f5f0;border-color:#0a9e8a30">
-          <div class="stat-label">30% Design Pkg</div>
-          <div class="stat-val" style="color:var(--green)">9,048</div>
-          <div style="font-size:10px;color:var(--green);font-weight:600">✓ Approved</div>
-        </div>
-        <div class="stat-box" style="background:#d1f5f0;border-color:#0a9e8a30">
-          <div class="stat-label">60% Design Pkg</div>
-          <div class="stat-val" style="color:var(--green)">28,120</div>
-          <div style="font-size:10px;color:var(--green);font-weight:600">✓ Approved</div>
-        </div>
-        <div class="stat-box" style="background:#d1f5f0;border-color:#0a9e8a30">
-          <div class="stat-label">90% Design Pkg</div>
-          <div class="stat-val" style="color:var(--green)">29,349</div>
-          <div style="font-size:10px;color:var(--green);font-weight:600">✓ Approved</div>
-        </div>
-      </div>
-      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px">
-        <div>
-          <div style="font-size:10px;color:var(--muted);margin-bottom:4px">IFC Package (Final)</div>
-          <div style="display:flex;align-items:center;gap:8px">
-            <span style="font-family:'Rajdhani',sans-serif;font-size:18px;font-weight:700;color:var(--green)">5,266 hrs</span>
-            <span class="chip chip-green" style="font-size:9px">COMPLETE ✓</span>
-          </div>
-          <div class="pbar-track" style="margin-top:4px"><div class="pbar-fill fill-green" style="width:100%"></div></div>
-        </div>
-        <div>
-          <div style="font-size:10px;color:var(--muted);margin-bottom:4px">Project Duration</div>
-          <div style="font-family:'Rajdhani',sans-serif;font-size:18px;font-weight:700;color:var(--accent)">295 days</div>
-          <div style="font-size:10px;color:var(--muted)">Oct 2023 – Feb 2024</div>
-        </div>
-        <div>
-          <div style="font-size:10px;color:var(--muted);margin-bottom:4px">Engineering SPI</div>
-          <div style="font-family:'Rajdhani',sans-serif;font-size:26px;font-weight:700;color:var(--green)">1.000</div>
-          <div style="font-size:10px;color:var(--green);font-weight:600">On Schedule — Complete</div>
-        </div>
-      </div>
-    </div>
-
-  </div>
-
-  <!-- SUMMARY TABLE -->
-  <div class="section-title">PROGRESS SUMMARY TABLE — WEEK 169 / CUT-OFF 29-AUG-2026</div>
-  <div class="panel">
-    <table class="sum-table">
-      <thead>
-        <tr>
-          <th>Sr</th><th>Major Front</th><th>Weight</th>
-          <th>Prev Wk Plan%</th><th>Prev Wk Actual%</th>
-          <th>This Wk Plan%</th><th>This Wk Actual%</th>
-          <th>Cum Plan%</th><th>Cum Actual%</th>
-          <th>Variance%</th><th>Status</th>
-        </tr>
-      </thead>
-      <tbody>
-        <tr>
-          <td>1</td>
-          <td style="text-align:left;font-weight:700;color:var(--green)">Engineering</td>
-          <td>5.0%</td><td>100%</td><td>100%</td><td>0%</td><td>0%</td>
-          <td>100%</td><td>100%</td>
-          <td class="var-pos">0.00%</td>
-          <td><span class="chip chip-green" style="font-size:9px">COMPLETE ✓</span></td>
-        </tr>
-        <tr>
-          <td>2</td>
-          <td style="text-align:left;font-weight:700;color:var(--gold)">Procurement</td>
-          <td>44.9%</td><td>100%</td><td>95.65%</td><td>0%</td><td>0.175%</td>
-          <td>100%</td><td>95.82%</td>
-          <td class="var-neg">&minus;4.18%</td>
-          <td><span class="chip chip-gold" style="font-size:9px">IN PROGRESS ↑</span></td>
-        </tr>
-        <tr>
-          <td>3</td>
-          <td style="text-align:left;font-weight:700;color:var(--accent)">Construction</td>
-          <td>50.1%</td><td>98.68%</td><td>88.53%</td><td>0.31%</td><td>0.165%</td>
-          <td>98.98%</td><td>88.70%</td>
-          <td class="var-neg">&minus;10.29%</td>
-          <td><span class="chip chip-red" style="font-size:9px">BEHIND</span></td>
-        </tr>
-        <tr>
-          <td>4</td>
-          <td style="text-align:left;font-weight:700">OVERALL PROGRESS</td>
-          <td>100%</td><td>99.34%</td><td>92.30%</td><td>0.155%</td><td>0.161%</td>
-          <td style="font-weight:700;color:var(--accent)">99.49%</td>
-          <td style="font-weight:700;color:var(--gold)">92.47%</td>
-          <td class="var-neg">&minus;7.03%</td>
-          <td><span class="chip chip-red" style="font-size:9px">RECOVERY</span></td>
-        </tr>
-      </tbody>
-    </table>
-  </div>
-
+<div class="section-title">PROJECT STATUS OVERVIEW</div>
+<div class="kpi-grid">
+  <div class="kpi"><div class="label">Overall Progress</div><div class="value" style="color:var(--accent)">92.47%</div><div class="sub">Plan 99.49%</div><span class="delta bad">▼ 7.03% vs Plan</span></div>
+  <div class="kpi green"><div class="label">Engineering</div><div class="value" style="color:var(--green)">100%</div><div class="sub">Plan 100%</div><span class="delta good">✓ COMPLETE</span></div>
+  <div class="kpi gold"><div class="label">Procurement</div><div class="value" style="color:var(--gold)">95.82%</div><div class="sub">Plan 100%</div><span class="delta bad">▼ 4.18%</span></div>
+  <div class="kpi red"><div class="label">Construction</div><div class="value" style="color:var(--red)">88.70%</div><div class="sub">Plan 98.98%</div><span class="delta bad">▼ 10.29%</span></div>
+  <div class="kpi"><div class="label">Construction SPI</div><div class="value" style="color:var(--red)">0.896</div><div class="sub">Schedule Performance Index</div><span class="delta bad">Below 1.00</span></div>
+  <div class="kpi"><div class="label">Days Remaining</div><div class="value">163</div><div class="sub">10-Oct-2023 → 08-Feb-2027</div><span class="delta neutral">Contract completion</span></div>
 </div>
 
-<div class="footer">
-  <span class="live"></span>&nbsp;
-  RIYAS NGL FRACTIONATION FACILITIES ISF &nbsp;·&nbsp; Project Control Dashboard
-  &nbsp;·&nbsp; Week 169 &nbsp;·&nbsp; Cut-off 29-Aug-2026
-  &nbsp;|&nbsp; Contractor: Sinohydro Corporation Limited
-  &nbsp;|&nbsp; Contract Completion: 08-Feb-2027 &nbsp;|&nbsp; Days Remaining: 163
+<div class="section-title">4D PROJECT CONTROLS — COST & SCHEDULE</div>
+<div class="grid2">
+  <div class="panel"><h3>Major Fronts — Plan vs Actual</h3><div class="chart"><canvas id="frontChart"></canvas></div></div>
+  <div class="panel"><h3>Schedule Performance by Level-2 Facility</h3><div class="chart"><canvas id="facilityChart"></canvas></div></div>
 </div>
+
+<div class="section-title">PROCUREMENT & MATERIAL STATUS</div>
+<div class="grid2">
+  <div class="panel"><h3>Procurement by Category</h3><div id="procRows"></div><div class="mini" style="margin-top:12px">Overall Procurement: 95.82%</div></div>
+  <div class="panel"><h3>Procurement KPI</h3><div class="kpi-grid" style="grid-template-columns:1fr 1fr">
+    <div class="kpi gold"><div class="label">Overall Procurement</div><div class="value">95.82%</div><div class="sub">Schedule source</div></div>
+    <div class="kpi"><div class="label">Procurement Gap</div><div class="value">4.51%</div><div class="sub">To 100% planned completion</div></div>
+  </div></div>
+</div>
+
+<div class="section-title">CFIHOS / iPLANT DATA KPI — SOW 10.8</div>
+<div class="kpi-grid" style="grid-template-columns:repeat(6,1fr)">
+  <div class="kpi green"><div class="label">CFIHOS Records</div><div class="value" style="color:var(--accent)">3,302</div><div class="sub">Combined iPlant + Non-iPlant</div></div>
+  <div class="kpi green"><div class="label">Core Data Completeness</div><div class="value" style="color:var(--green)">99.76%</div><div class="sub">5 core CFIHOS fields</div><span class="delta good">8 exceptions</span></div>
+  <div class="kpi green"><div class="label">Unique As-Built Tags</div><div class="value" style="color:var(--green)">3,302</div><div class="sub">Duplicate tag values: 0</div></div>
+  <div class="kpi"><div class="label">CFIHOS Classes</div><div class="value">68</div><div class="sub">Distinct populated classes</div></div>
+  <div class="kpi"><div class="label">Drawing Coverage</div><div class="value">99.94%</div><div class="sub">3,300 of 3,302 records</div></div>
+  <div class="kpi gold"><div class="label">Data Exceptions</div><div class="value" style="color:var(--gold)">8</div><div class="sub">Missing one or more core fields</div></div>
+</div>
+<div class="grid2" style="margin-top:16px">
+  <div class="panel"><h3>CFIHOS Field Completeness</h3><div id="cfihosCompleteness"></div><div class="mini">Core fields: CFIHOS ID, CFIHOS Class, Discipline, State and Originating Contractor.</div></div>
+  <div class="panel"><h3>CFIHOS Records by Discipline</h3><div class="chart small"><canvas id="cfihosDiscChart"></canvas></div></div>
+</div>
+<div class="grid2" style="margin-top:16px">
+  <div class="panel"><h3>CFIHOS Data Source</h3><div id="cfihosSourceRows"></div><div class="mini">iPlant: 1,189 · Non-iPlant: 2,113</div></div>
+  <div class="panel"><h3>Top CFIHOS Classes</h3><div class="chart small"><canvas id="cfihosClassChart"></canvas></div></div>
+</div>
+<div class="panel" style="margin-top:16px;overflow:auto">
+  <h3>CFIHOS Data Exceptions — Action Required</h3>
+  <p class="note" style="margin-bottom:10px">These records have one or more missing core CFIHOS fields. They are shown as exceptions rather than being counted as complete.</p>
+  <table id="cfihosExceptionTable"><thead><tr><th>#</th><th>Source</th><th>As-Built Tag</th><th>CFIHOS ID</th><th>CFIHOS Class</th><th>Discipline</th><th>State</th><th>Contractor</th><th>Drawing</th></tr></thead><tbody></tbody></table>
+</div>
+
+<div class="section-title">CRITICAL SCHEDULE ITEMS — FROM CURRENT LEVEL-2 SCHEDULE</div>
+<div class="grid2">
+  <div><div class="alert">🚨 <strong>Land Scapes and Hardscape</strong> — Plan 100.00% | Actual 21.46% | Variance -78.54% | SPI 0.215</div><div class="alert">🚨 <strong>Heavy Equipments Parking Space</strong> — Plan 100.00% | Actual 35.73% | Variance -64.27% | SPI 0.357</div><div class="alert">🚨 <strong>Ambulance Parking Space (Clinic)</strong> — Plan 100.00% | Actual 40.27% | Variance -59.73% | SPI 0.403</div><div class="alert">🚨 <strong>Road Works</strong> — Plan 100.00% | Actual 49.65% | Variance -50.35% | SPI 0.496</div></div>
+  <div><div class="alert">🚨 <strong>Fire Station Training Yard (FS)</strong> — Plan 100.00% | Actual 57.12% | Variance -42.88% | SPI 0.571</div><div class="alert">🚨 <strong>Material Storage Laydown Yard</strong> — Plan 100.00% | Actual 60.22% | Variance -39.78% | SPI 0.602</div><div class="alert">🚨 <strong>Maintenance Shop Laydown Yard (CMS)</strong> — Plan 100.00% | Actual 60.47% | Variance -39.53% | SPI 0.605</div><div class="alert">🚨 <strong>Helipad Area</strong> — Plan 100.00% | Actual 60.90% | Variance -39.10% | SPI 0.609</div></div></div>
+</div>
+
+<div class="section-title">CONSTRUCTION — LEVEL-2 FACILITY COMPLETION</div>
+<div class="panel" style="overflow:auto;max-height:520px">
+<table id="facilityTable"><thead><tr><th>#</th><th>Facility</th><th>Finish</th><th>Weight</th><th>Plan%</th><th>Actual%</th><th>Variance%</th><th>SPI</th></tr></thead><tbody></tbody></table>
+</div>
+
+<div class="section-title">SOW 10.8 — KPI REPORTING</div>
+<div class="panel">
+<p class="note" style="margin-bottom:12px">The KPI view below is mapped directly to the Saudi Aramco Digital Twin Scope of Work. Green items are supported by the supplied PMS schedule and/or CFIHOS/iPlant register; amber/red items require additional project/D-TWIN source data and are intentionally not fabricated.</p>
+<table class="kpi-matrix" id="kpiTable">
+<thead><tr><th>SOW KPI</th><th>Current KPI / Status</th><th>Source</th><th>Assessment</th></tr></thead>
+<tbody>
+<tr><td>Project Data Completeness</td><td><b>99.76%</b> CFIHOS core-field completeness across 3,302 records; Drawing Number 99.94%</td><td>09-05--2026IPLANT TAGS.xlsx</td><td><span class="badge ok">CFIHOS DATA SUPPORTED</span></td></tr>
+<tr><td>Project Data Quality</td><td><b>0 duplicate As-Built tag values</b>; 8 records have one or more missing CFIHOS core fields</td><td>CFIHOS / iPlant register</td><td><span class="badge warn">EXCEPTIONS IDENTIFIED</span></td></tr>
+<tr><td>Data Maturity Status</td><td><b>CFIHOS coverage proxy: 99.76%</b> core-field completion; 68 populated CFIHOS classes across 6 disciplines</td><td>CFIHOS / iPlant register</td><td><span class="badge warn">MATURITY PROXY — NOT CONTRACTUAL SCORE</span></td></tr>
+<tr><td>Construction Quality & Safety Monitoring</td><td>Not contained in the uploaded PMS schedule</td><td>QA/QC + HSE / safety systems required</td><td><span class="badge bad">NOT AVAILABLE</span></td></tr>
+<tr><td>Procedures Status</td><td>Not contained in the uploaded PMS schedule</td><td>Procedure / document tracker required</td><td><span class="badge bad">NOT AVAILABLE</span></td></tr>
+<tr><td>Cost & Schedule (4D / 5D)</td><td>4D: 98.19% plan vs 88.70% actual · 5D cost: no monetary cost data</td><td>PMS schedule</td><td><span class="badge warn">4D SUPPORTED / 5D PENDING</span></td></tr>
+<tr><td>Project Controls</td><td>SPI 0.896; overall variance -6.95%</td><td>Summary / Level-2 construction</td><td><span class="badge ok">SUPPORTED</span></td></tr>
+<tr><td>Procurement / Material Status</td><td>Procurement 95.82% complete; category progress available</td><td>Procurement Progress Report</td><td><span class="badge ok">SUPPORTED</span></td></tr>
+</tbody></table>
+</div>
+
+<div class="section-title">KPI REPORT GENERATION</div>
+<div class="grid3">
+  <div class="panel"><h3>Report Cut-Off</h3><div class="value">29-Aug-2026</div><div class="sub">Weekly Report 169</div></div>
+  <div class="panel"><h3>PDF Reporting</h3><p class="note">Use <b>Print / PDF</b> above to generate a formatted KPI report from the browser. This is a reporting aid; final COMPANY report format still requires agreement.</p></div>
+  <div class="panel"><h3>Excel-Compatible Export</h3><p class="note">Use <b>Export KPI CSV</b> to export the KPI matrix for Excel review and further reporting.</p></div>
+</div>
+
+<div class="section-title">DATA SOURCE & LIMITATIONS</div>
+<div class="source">
+<b>Schedule:</b> RECOVERY_SCHEDULE_PMS_27-August-2026.xlsx · <b>Report:</b> Week 167 · <b>Cut-off:</b> 29-Aug-2026<br>
+<b>Primary sheets used:</b> Summary; Level_2 Costruction; Progress Input cons; Progress Input - Procurement; Progress Input - Engineering; Procurement Progress Report.<br>
+<b>CFIHOS / iPlant:</b> 09-05--2026IPLANT TAGS.xlsx · 3,302 records · 68 populated CFIHOS classes · 99.76% core-field completeness · 8 core-field exceptions · 0 duplicate As-Built tag values.<br><b>Important:</b> The supplied CFIHOS register now substantiates CFIHOS data completeness/quality indicators. It does not by itself provide contractual Data Maturity scoring, QA/QC, HSE/safety, procedures or monetary 5D cost data; those remain additional source requirements.
+</div>
+</div>
+
+<div class="footer">RIYAS NGL FRACTIONATION FACILITIES ISF · Sinohydro Corporation Limited · Week 167 · Cut-off 29-Aug-2026 · D-TWIN KPI Reporting View</div>
 
 <script>
-const BL='#0077b6',BL2='#005f99',GR='#0a9e8a',RD='#d62839',GD='#e07b20',MT='#5a7a96';
-const grid='rgba(0,60,120,0.07)';
-Chart.defaults.color=MT;
-Chart.defaults.borderColor=grid;
-Chart.defaults.font.family="'Barlow',sans-serif";
+const DATA = {"fronts":{"Engineering":{"weight":0.05,"prevPlan":1,"prevActual":1,"prevVar":0,"thisPlan":0,"thisActual":0,"thisVar":0,"cumPlan":1,"cumActual":1,"cumVar":0},"Procurement":{"weight":0.44933965952296756,"prevPlan":1,"prevActual":0.9564884615384616,"prevVar":-0.043511538461538435,"thisPlan":0,"thisActual":0.00175,"thisVar":0.00175,"cumPlan":1,"cumActual":0.9582384615384616,"cumVar":-0.041761538461538406},"Construction":{"weight":0.5006603404770325,"prevPlan":0.9867531438811941,"prevActual":0.8853411902222817,"prevVar":-0.10141195365891231,"thisPlan":0.0030916821391219207,"thisActual":0.0016472467119593714,"thisVar":-0.0014444354271625492,"cumPlan":0.989844826020316,"cumActual":0.8869884369342411,"cumVar":-0.10285638908607486},"Overall Progress":{"weight":1,"prevPlan":0.9933678245053084,"prevActual":0.9230434213803682,"prevVar":-0.07032440312494015,"thisPlan":0.0015478826324195408,"thisActual":0.0016110555038244545,"thisVar":6.317287140491373e-05,"cumPlan":0.9949157071377279,"cumActual":0.9246544768841927,"cumVar":-0.07026123025353526}},"facilities":[{"name":"Admin Building","start":"10-Jul-24 A","finish":"2026-08-25 00:00:00","budget":484953,"weight":0.22703218177068557,"plan":100,"actual":86.5580162610267,"variance":-13.441983738973306,"spi":0.8655801626102669},{"name":"Dinning Building","start":"13-Jul-24 A","finish":"2026-09-26 00:00:00","budget":184315,"weight":0.08628761257908274,"plan":99.53612022895587,"actual":90.11964765860661,"variance":-9.416472570349255,"spi":0.9053964274608131},{"name":"Fire Station Building","start":"13-Jul-24 A","finish":"2026-08-25 00:00:00","budget":151963,"weight":0.07114192805987114,"plan":100,"actual":84.95794934088615,"variance":-15.042050659113858,"spi":0.8495794934088614},{"name":"Clinic Building","start":"14-Jul-24 A","finish":"2026-09-24 00:00:00","budget":110809,"weight":0.05187556119835922,"plan":98.7131009214053,"actual":84.59717067207612,"variance":-14.115930249329189,"spi":0.8570004374539081},{"name":"Communication Tower","start":"21-Jul-24 A","finish":"2026-03-25 00:00:00","budget":5814,"weight":0.002721841301764843,"plan":100,"actual":94.70760233918128,"variance":-5.292397660818715,"spi":0.9470760233918127},{"name":"Gas Station Building","start":"21-Sep-24 A","finish":"2026-10-25 00:00:00","budget":50875,"weight":0.023817281772839077,"plan":99.10761670761671,"actual":85.54877136552342,"variance":-13.558845342093285,"spi":0.8631906830925614},{"name":"Central Maintenance Shop Building","start":"22-Jul-24 A","finish":"2026-09-06 00:00:00","budget":150584,"weight":0.07049634512985159,"plan":98.28401423790044,"actual":81.93616862988222,"variance":-16.34784560801823,"spi":0.8336672984433908},{"name":"Hydro Test, Blasting and Coating Shop (CMS)","start":"21-Jul-24 A","finish":"2026-09-24 00:00:00","budget":36067,"weight":0.01688487276070736,"plan":99.68946682563008,"actual":85.31216601353758,"variance":-14.377300812092496,"spi":0.8557791382590071},{"name":"Masjid Building","start":"22-Jun-24 A","finish":"2026-07-29 00:00:00","budget":48933,"weight":0.02290812872708274,"plan":100,"actual":87.51181362332598,"variance":-12.488186376674026,"spi":0.8751181362332597},{"name":"Sanitary Liftstation","start":"2024-10-31 00:00:00","finish":"2026-08-18 00:00:00","budget":17860,"weight":0.008361211842022721,"plan":100,"actual":66.553581500282,"variance":-33.446418499718,"spi":0.6655358150028199},{"name":"Material Coordination Building","start":"23-Jul-24 A","finish":"2026-07-01 00:00:00","budget":64713,"weight":0.030295582415051304,"plan":100,"actual":88.11083179806815,"variance":-11.889168201931854,"spi":0.8811083179806815},{"name":"Chemical Storage Building","start":"24-Jul-24 A","finish":"2026-04-19 00:00:00","budget":22298,"weight":0.010438874672644044,"plan":100,"actual":87.1278272789582,"variance":-12.872172721041808,"spi":0.8712782727895819},{"name":"Emergency Generator Building","start":"19-Sep-24 A","finish":"2026-06-24 00:00:00","budget":28561,"weight":0.013370916652856155,"plan":100,"actual":92.02102228784364,"variance":-7.978977712156365,"spi":0.9202102228784363},{"name":"Contractor Building","start":"16-Jun-24 A","finish":"2026-09-13 00:00:00","budget":26421,"weight":0.012369069321281203,"plan":99.62151319026532,"actual":86.28355776045359,"variance":-13.337955429811732,"spi":0.8661137037304603},{"name":"Emergency Generator Building for Helipad","start":"2024-10-31 00:00:00","finish":"2026-06-24 00:00:00","budget":23572,"weight":0.011035301542002215,"plan":100,"actual":99.97446301393185,"variance":-0.025536986068153134,"spi":0.9997446301393186},{"name":"Helipad Area","start":"2024-10-31 00:00:00","finish":"2025-11-26 00:00:00","budget":4668,"weight":0.0021853380111176964,"plan":100,"actual":60.89931153184165,"variance":-39.10068846815835,"spi":0.6089931153184165},{"name":"Equipment Shelter (FS)","start":"2024-11-12 00:00:00","finish":"2026-08-08 00:00:00","budget":11391,"weight":0.005332730352322554,"plan":100,"actual":83.60803884542757,"variance":-16.39196115457243,"spi":0.8360803884542757},{"name":"Sun Shelter for Maintenance Shop (CMS)","start":"24-Jul-24 A","finish":"2026-08-08 00:00:00","budget":14401,"weight":0.0067418707579490035,"plan":100,"actual":88.6383514935883,"variance":-11.361648506411692,"spi":0.8863835149358831},{"name":"Fuel Dispenser Shelter","start":"2024-10-31 00:00:00","finish":"2026-09-30 00:00:00","budget":10246,"weight":0.004796695214634087,"plan":99.03376927581495,"actual":74.60075272098464,"variance":-24.43301655483031,"spi":0.7532860080607162},{"name":"Fuel Storage Tanks","start":"2025-01-13 00:00:00","finish":"2026-08-03 00:00:00","budget":21869,"weight":0.010238037053370374,"plan":100,"actual":79.4905286031461,"variance":-20.509471396853897,"spi":0.794905286031461},{"name":"Test Pit and Test Shelter","start":"2025-05-24 00:00:00","finish":"2026-08-13 00:00:00","budget":24028,"weight":0.011248779291160242,"plan":100,"actual":92.69349329334334,"variance":-7.306506706656668,"spi":0.9269349329334333},{"name":"Hose Drying Shelter (FS)","start":"2025-05-18 00:00:00","finish":"2026-08-19 00:00:00","budget":11259,"weight":0.005270934161776809,"plan":100,"actual":90.46345811051694,"variance":-9.536541889483063,"spi":0.9046345811051694},{"name":"Cylinder Storage Shelter","start":"2024-10-31 00:00:00","finish":"2026-09-08 00:00:00","budget":8292,"weight":0.0038819243333735945,"plan":99.49348769898697,"actual":91.00490399800515,"variance":-8.488583700981822,"spi":0.914682016910859},{"name":"Smoking Shelter","start":"04-Sep-24 A","finish":"2026-07-18 00:00:00","budget":45090,"weight":0.02110901690687595,"plan":100,"actual":95.89311707215637,"variance":-4.106882927843625,"spi":0.9589311707215638},{"name":"Bus Drop Off Shelter","start":"04-Sep-24 A","finish":"2026-06-28 00:00:00","budget":23990,"weight":0.011230989478730406,"plan":100,"actual":91.63741734733567,"variance":-8.36258265266433,"spi":0.9163741734733567},{"name":"Maintenance Shop Laydown Yard (CMS)","start":"22-Jul-24 A","finish":"2026-04-07 00:00:00","budget":5231,"weight":0.002448908126854471,"plan":100,"actual":60.46824858757063,"variance":-39.53175141242937,"spi":0.6046824858757063},{"name":"Material Storage Laydown Yard","start":"31-Aug-24 A","finish":"2026-06-15 00:00:00","budget":4143,"weight":0.0019395577078107577,"plan":100,"actual":60.215302920588954,"variance":-39.784697079411046,"spi":0.6021530292058895},{"name":"Contractor Laydown Yard","start":"06-Aug-24 A","finish":"2026-06-20 00:00:00","budget":4245,"weight":0.0019873093095961057,"plan":100,"actual":61.11495198902607,"variance":-38.88504801097393,"spi":0.6111495198902607},{"name":"Fire Station Training Yard (FS)","start":"14-Sep-24 A","finish":"2026-06-01 00:00:00","budget":4593,"weight":0.002150226539216705,"plan":100,"actual":57.118161925601754,"variance":-42.881838074398246,"spi":0.5711816192560175},{"name":"Ambulance Parking Space (Clinic)","start":"2025-07-09 00:00:00","finish":"2026-06-30 00:00:00","budget":3135,"weight":0.001467659525461435,"plan":100,"actual":40.272089761570825,"variance":-59.72791023842918,"spi":0.40272089761570823},{"name":"Covered Trucks Parking Space","start":"2025-09-20 00:00:00","finish":"2026-05-16 00:00:00","budget":11836,"weight":0.005541058418935102,"plan":100,"actual":84.70224046519583,"variance":-15.297759534804179,"spi":0.8470224046519583},{"name":"Heavy Equipments Parking Space","start":"2025-09-20 00:00:00","finish":"2026-06-30 00:00:00","budget":2264,"weight":0.0010598982984512564,"plan":100,"actual":35.732394366197184,"variance":-64.26760563380282,"spi":0.35732394366197184},{"name":"Trash Enclosure","start":"2025-09-20 00:00:00","finish":"2026-06-27 00:00:00","budget":3396,"weight":0.0015898474476768846,"plan":100,"actual":84.43460289341601,"variance":-15.565397106583989,"spi":0.8443460289341601},{"name":"Car Parking Space","start":"2025-08-21 00:00:00","finish":"2026-07-06 00:00:00","budget":48961,"weight":0.02292123700992578,"plan":100,"actual":95.4085820503665,"variance":-4.591417949633492,"spi":0.9540858205036651},{"name":"Electrical Room","start":"2025-08-21 00:00:00","finish":"2026-09-05 00:00:00","budget":19066,"weight":0.00892580431019066,"plan":99.58040490926257,"actual":99.65634933913334,"variance":0.07594442987077787,"spi":1.000762644316821},{"name":"Storm Water Pond","start":"2025-06-04 00:00:00","finish":"2025-08-10 00:00:00","budget":4040,"weight":0.0018913379530667296,"plan":100,"actual":95.33333333333334,"variance":-4.666666666666663,"spi":0.9533333333333335},{"name":"Road Works","start":"2025-08-10 00:00:00","finish":"2026-08-20 00:00:00","budget":40518,"weight":0.018968621579791522,"plan":100,"actual":49.64554455445545,"variance":-50.35445544554455,"spi":0.49645544554455445},{"name":"Street Lightning","start":"2025-08-21 00:00:00","finish":"2026-01-25 00:00:00","budget":6978,"weight":0.0032667713456682275,"plan":100,"actual":92.23308752805386,"variance":-7.766912471946141,"spi":0.9223308752805386},{"name":"Land Scapes and Hardscape","start":"2026-01-25 00:00:00","finish":"2026-04-21 00:00:00","budget":23041,"weight":0.010786712320943198,"plan":100,"actual":21.463414634146343,"variance":-78.53658536585367,"spi":0.21463414634146344},{"name":"Tie In Connection","start":"2026-05-20 00:00:00","finish":"2026-09-30 00:00:00","budget":24110,"weight":0.011287167833771993,"plan":52.61302364164248,"actual":80.0,"variance":27.38697635835753,"spi":1.5205360662199447},{"name":"Final Mechanical Completion and Close Out","start":"2026-09-30 00:00:00","finish":"2027-01-09 00:00:00","budget":1250,"weight":0.0005851911983498544,"plan":0,"actual":0,"variance":0,"spi":0},{"name":"Site Demobilization and Clean-Up","start":"2027-01-09 00:00:00","finish":"2027-02-08 00:00:00","budget":2500,"weight":0.0011703823966997089,"plan":0,"actual":0,"variance":0,"spi":0}],"procurement":[{"name":"Engineered Equipment — Inspectable","actual":97.6340909090909,"weight":28.205128205128204},{"name":"Engineered Equipment — Non-Inspectables","actual":93.93947368421051,"weight":48.717948717948715},{"name":"Civil / Structural Materials","actual":100.0,"weight":3.8461538461538463},{"name":"Pre-Engineered Steel Buildings & Shelters","actual":100.0,"weight":1.282051282051282}],"week":169};
 
-/* ── FACILITY DATA — Week 169 · 29-Aug-2026 ── */
-const bld=[
-  {n:'MOBILIZATION & TCF',                   p:100.00, a:99.99},
-  {n:'Precast Work',                         p:100.00, a:100.00},
-  {n:'Underground Utilities Corridors',      p:100.00, a:99.37},
-  {n:'Admin Building',                       p:100.00, a:86.12},
-  {n:'Dinning Building',                     p:99.54,  a:90.09},
-  {n:'Fire Station Building',                p:100.00, a:84.95},
-  {n:'Clinic Building',                      p:98.71,  a:84.46},
-  {n:'Communication Tower',                 p:100.00, a:94.71},
-  {n:'Gas Station Building',                p:99.11,  a:85.44},
-  {n:'Central Maintenance Shop',            p:98.28,  a:81.82},
-  {n:'Hydro Test Shop (CMS)',                p:99.69,  a:85.30},
-  {n:'Masjid Building',                     p:100.00, a:87.51},
-  {n:'Sanitary Liftstation',                p:100.00, a:66.55},
-  {n:'Material Coordination Bldg',          p:100.00, a:88.11},
-  {n:'Chemical Storage Building',           p:100.00, a:87.13},
-  {n:'Emergency Generator Bldg',            p:100.00, a:92.02},
-  {n:'Contractor Building',                 p:99.62,  a:86.28},
-  {n:'Emergency Gen. (Helipad)',            p:100.00, a:99.97},
-  {n:'Helipad Area',                        p:100.00, a:60.90},
-  {n:'Equipment Shelter (FS)',              p:100.00, a:83.61},
-  {n:'Sun Shelter (CMS)',                   p:100.00, a:88.64},
-  {n:'Fuel Dispenser Shelter',              p:99.03,  a:74.32},
-  {n:'Fuel Storage Tanks',                  p:100.00, a:79.49},
-  {n:'Test Pit & Shelter',                  p:100.00, a:92.69},
-  {n:'Hose Drying Shelter (FS)',            p:100.00, a:90.46},
-  {n:'Cylinder Storage Shelter',            p:99.49,  a:90.61},
-  {n:'Smoking Shelter',                     p:100.00, a:95.89},
-  {n:'Bus Drop Off Shelter',               p:100.00, a:91.64},
-  {n:'Material Storage Laydown Yard',       p:100.00, a:60.22},
-  {n:'Ambulance Parking (Clinic)',          p:100.00, a:40.27},
-  {n:'Covered Trucks Parking',             p:100.00, a:84.70},
-  {n:'Heavy Equipment Parking',            p:100.00, a:35.73},
-  {n:'Trash Enclosure',                    p:100.00, a:84.43},
-  {n:'Car Parking Space',                  p:100.00, a:95.41},
-  {n:'Electrical Room',                    p:99.58,  a:99.55},
-  {n:'Storm Water Pond',                   p:100.00, a:95.33},
-  {n:'Road Works',                         p:100.00, a:49.65},
-  {n:'Street Lighting',                    p:100.00, a:92.23},
-  {n:'Land Scapes & Hardscape',            p:100.00, a:21.46},
-  {n:'Tie In Connection',                  p:52.61,  a:63.66},
-  /* Laydown yards — plan TBD */
-  {n:'Maint. Shop Laydown Yard',           p:null,   a:60.47},
-  {n:'Contractor Laydown Yard',            p:null,   a:61.11},
-  {n:'Fire Station Training Yard',         p:null,   a:57.12},
-];
-bld.forEach(b=>b.spi=b.p>0?+(b.a/b.p).toFixed(3):null);
+function pct(v){return (v*100).toFixed(2)+'%';}
 
-/* ── BUILD TABLE ── */
-const tb=document.getElementById('bldTbody');
-bld.forEach((b,idx)=>{
-  const d=b.p!==null?b.a-b.p:null;
-  const sc=b.spi===null?'spi-na':b.spi>=0.95?'spi-good':b.spi>=0.85?'spi-warn':'spi-bad';
-  const pc=b.p===null?'ahead':b.a>=b.p?'ahead':b.a>=b.p-10?'behind':'critical';
-  const rb=b.a<40?'background:#fff0f0':b.a<60?'background:#fff5f5':b.a<70?'background:#fffbf0':'';
-  const planTxt=b.p!==null?b.p.toFixed(1)+'%':'TBD';
-  const spiTxt=b.spi!==null?b.spi:'N/A';
-  const dTxt=d!==null?(d>=0?`<span style="color:${GR}">▲${Math.abs(d).toFixed(1)}%</span>`:`<span style="color:${d>=-10?GD:RD}">▼${Math.abs(d).toFixed(1)}%</span>`):'<span style="color:var(--accent)">New</span>';
-  tb.innerHTML+=`<tr style="${rb}">
-    <td style="color:var(--muted);font-size:10px">${idx+1}</td>
-    <td style="font-weight:500;font-size:11px">${b.n}</td>
-    <td class="pct" style="color:${BL}">${planTxt}</td>
-    <td class="pct ${pc}">${b.a.toFixed(1)}%</td>
-    <td><span class="spi-badge ${sc}">${spiTxt}</span></td>
-    <td>
-      <div class="mini-bar">
-        ${b.p!==null?`<div class="mini-plan" style="width:${Math.min(b.p,100)}%"></div>`:''}
-        <div class="mini-act" style="width:${Math.min(b.a,100)}%;background:${b.p===null?BL:b.a>=b.p?GR:b.a>=b.p-10?GD:RD}"></div>
-      </div>
-      <div style="font-size:9px;font-weight:600">${dTxt}</div>
-    </td></tr>`;
+const frontLabels=['Engineering','Procurement','Construction','Overall Progress'];
+
+// Render charts only when Chart.js is available. If the CDN is blocked,
+// use a native HTML/SVG-style fallback so the dashboard never appears blank.
+function renderFrontFallback(){
+  const el=document.getElementById('frontChart');
+  el.innerHTML='';
+  el.style.overflow='auto';
+  frontLabels.forEach(k=>{
+    const d=DATA.fronts[k], plan=d.cumPlan*100, actual=d.cumActual*100;
+    el.insertAdjacentHTML('beforeend',`
+      <div style="margin:13px 4px">
+        <div style="display:flex;justify-content:space-between;font-size:10px;font-weight:700;margin-bottom:5px">
+          <span>${k}</span><span>Plan ${plan.toFixed(2)}% · Actual ${actual.toFixed(2)}%</span>
+        </div>
+        <div style="position:relative;height:18px;background:#edf2f7;border-radius:4px;overflow:hidden">
+          <div style="position:absolute;left:0;top:0;height:18px;width:${Math.min(plan,105)/105*100}%;background:#b9d9ea;border-right:2px solid #0077b6"></div>
+          <div style="position:absolute;left:0;top:4px;height:10px;width:${Math.min(actual,105)/105*100}%;background:${actual>=plan?'#0a9e8a':'#e07b20'};border-radius:3px"></div>
+        </div>
+      </div>`);
+  });
+}
+
+function renderFacilityFallback(){
+  const el=document.getElementById('facilityChart');
+  el.innerHTML='';
+  el.style.overflow='auto';
+  const top=DATA.facilities.slice().sort((a,b)=>a.variance-b.variance).slice(0,12);
+  top.forEach(x=>{
+    const width=Math.min(Math.abs(x.variance),70)/70*100;
+    const color=x.variance<-20?'#d62839':'#e07b20';
+    el.insertAdjacentHTML('beforeend',`
+      <div style="display:grid;grid-template-columns:190px 1fr 55px;gap:7px;align-items:center;margin:7px 0;font-size:9px">
+        <div style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis" title="${x.name}">${x.name}</div>
+        <div style="height:14px;background:#edf2f7;border-radius:4px;overflow:hidden;position:relative">
+          <div style="height:14px;width:${width}%;background:${color};border-radius:4px"></div>
+        </div>
+        <div style="text-align:right;font-weight:700;color:${color}">${x.variance.toFixed(1)}%</div>
+      </div>`);
+  });
+}
+
+const CFIHOS = {"total_records": 3302, "unique_tags": 3302, "duplicate_tag_values": 0, "classes": 68, "discipline_count": 6, "core_complete": 3294, "core_pct": 99.76, "exceptions": 8, "field_pct": {"cfihos_id": 99.76, "cfihos_class": 99.76, "discipline": 99.76, "state": 99.76, "contractor": 99.76, "drawing": 99.94}, "field_counts": {"cfihos_id": 3294, "cfihos_class": 3294, "discipline": 3294, "state": 3294, "contractor": 3294, "drawing": 3300}, "disciplines": {"FIRE PROTECTION EQUIPMENT": 984, "HVAC": 914, "Electrical": 903, "Instrumentation": 392, "Process": 76, "Mechanical": 25}, "source": {"iPlant": 1189, "Non-iPlant": 2113}, "class_top": {"POWER CABLE": 450, "LINE THROWING APPLIANCE": 421, "signal cable": 240, "fire extinguisher": 188, "louvre": 178, "electric duct heater": 174, "constant volume regulator": 163, "SMOKE DETECTOR": 127, "ELECTRICAL SWITCH": 120, "FIRE HOSE STATION": 115, "fire damper": 101, "POWER PANEL": 100}, "exceptions_rows": [{"sheet": "(NON IPLANT ) INSTRUMENTATION ", "tag": "885-101-AJB-00018", "cfihos_id": "", "cfihos_class": "", "discipline": "", "state": "", "contractor": "", "drawing": "RA-864710_014"}, {"sheet": "(NON IPLANT ) INSTRUMENTATION ", "tag": "885-101-AJB-00019", "cfihos_id": "", "cfihos_class": "", "discipline": "", "state": "", "contractor": "", "drawing": "RA-864710_009"}, {"sheet": "(NON IPLANT ) INSTRUMENTATION ", "tag": "885-101-DJB-00010", "cfihos_id": "", "cfihos_class": "", "discipline": "", "state": "", "contractor": "", "drawing": "RA-864710_014"}, {"sheet": "(NON IPLANT ) INSTRUMENTATION ", "tag": "885-101-DJB-00011", "cfihos_id": "", "cfihos_class": "", "discipline": "", "state": "", "contractor": "", "drawing": "RA-864710_009"}, {"sheet": "(NON IPLANT ) INSTRUMENTATION ", "tag": "885-101-AJB-00020", "cfihos_id": "", "cfihos_class": "", "discipline": "", "state": "", "contractor": "", "drawing": "RA-864710_009"}, {"sheet": "(NON IPLANT ) INSTRUMENTATION ", "tag": "885-101-DJB-00012", "cfihos_id": "", "cfihos_class": "", "discipline": "", "state": "", "contractor": "", "drawing": "RA-864710_009"}, {"sheet": "(NON IPLANT ) INSTRUMENTATION ", "tag": "885-101-AJB-00021", "cfihos_id": "", "cfihos_class": "", "discipline": "", "state": "", "contractor": "", "drawing": ""}, {"sheet": "(NON IPLANT ) INSTRUMENTATION ", "tag": "885-101-DJB-00013", "cfihos_id": "", "cfihos_class": "", "discipline": "", "state": "", "contractor": "", "drawing": ""}]};
+function renderCFIHOS(){
+  const ce=document.getElementById('cfihosCompleteness');
+  const labels={cfihos_id:'CFIHOS ID',cfihos_class:'CFIHOS Class',discipline:'Discipline',state:'State',contractor:'Originating Contractor',drawing:'Drawing Number'};
+  Object.keys(labels).forEach(k=>{
+    const v=CFIHOS.field_pct[k];
+    const barColor=v>=99?'var(--green)':v>=95?'var(--gold)':'var(--red)';
+    ce.insertAdjacentHTML('beforeend',`<div style="display:grid;grid-template-columns:150px 1fr 60px;gap:8px;align-items:center;margin:9px 0;font-size:10px"><div>${labels[k]}</div><div class="bar"><div class="fill" style="width:${v}%;background:${barColor}"></div></div><div style="text-align:right;font-weight:700">${v.toFixed(2)}%</div></div>`);
+  });
+  const sr=document.getElementById('cfihosSourceRows');
+  Object.entries(CFIHOS.source).forEach(([k,v])=>sr.insertAdjacentHTML('beforeend',`<div style="display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px solid var(--border);font-size:11px"><b>${k}</b><span>${v.toLocaleString()} records · ${(v/CFIHOS.total_records*100).toFixed(2)}%</span></div>`));
+  const tb=document.querySelector('#cfihosExceptionTable tbody');
+  CFIHOS.exceptions_rows.forEach((r,i)=>tb.insertAdjacentHTML('beforeend',`<tr><td>${i+1}</td><td>${r.sheet}</td><td><b>${r.tag}</b></td><td>${r.cfihos_id||'—'}</td><td>${r.cfihos_class||'—'}</td><td>${r.discipline||'—'}</td><td>${r.state||'—'}</td><td>${r.contractor||'—'}</td><td>${r.drawing||'—'}</td></tr>`));
+  if(typeof Chart!=='undefined'){
+    try{
+      new Chart(document.getElementById('cfihosDiscChart'),{type:'doughnut',data:{labels:Object.keys(CFIHOS.disciplines),datasets:[{data:Object.values(CFIHOS.disciplines)}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'right',labels:{font:{size:9}}}}}});
+      new Chart(document.getElementById('cfihosClassChart'),{type:'bar',data:{labels:Object.keys(CFIHOS.class_top),datasets:[{label:'Records',data:Object.values(CFIHOS.class_top)}]},options:{indexAxis:'y',responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{beginAtZero:true}}}});
+      return;
+    }catch(e){console.warn('CFIHOS chart fallback',e);}
+  }
+  const d=document.getElementById('cfihosDiscChart'); d.innerHTML='';
+  Object.entries(CFIHOS.disciplines).forEach(([k,v])=>d.insertAdjacentHTML('beforeend',`<div style="display:flex;justify-content:space-between;margin:8px 0;font-size:10px"><b>${k}</b><span>${v.toLocaleString()}</span></div><div class="bar"><div class="fill" style="width:${v/CFIHOS.total_records*100}%;background:var(--accent)"></div></div>`));
+  const c=document.getElementById('cfihosClassChart'); c.innerHTML=''; const maxClass=Math.max(...Object.values(CFIHOS.class_top));
+  Object.entries(CFIHOS.class_top).forEach(([k,v])=>c.insertAdjacentHTML('beforeend',`<div style="display:grid;grid-template-columns:170px 1fr 45px;gap:6px;align-items:center;margin:6px 0;font-size:9px"><div style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="${k}">${k}</div><div class="bar"><div class="fill" style="width:${v/maxClass*100}%;background:var(--accent)"></div></div><div style="text-align:right">${v}</div></div>`));
+}
+function exportCFIHOSExceptions(){
+ const rows=[['Source','As-Built Tag','CFIHOS ID','CFIHOS Class','Discipline','State','Originating Contractor','Drawing']];
+ CFIHOS.exceptions_rows.forEach(r=>rows.push([r.sheet,r.tag,r.cfihos_id,r.cfihos_class,r.discipline,r.state,r.contractor,r.drawing]));
+ const csv=rows.map(r=>r.map(v=>`"${String(v||'').replace(/"/g,'""')}"`).join(',')).join('\n');
+ const blob=new Blob([csv],{type:'text/csv;charset=utf-8;'}); const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='RIYAS_NGL_CFIHOS_Exceptions.csv'; a.click(); URL.revokeObjectURL(a.href);
+}
+
+function renderCharts(){
+  if(typeof Chart !== 'undefined'){
+    try{
+      new Chart(document.getElementById('frontChart'),{
+       type:'bar',
+       data:{labels:frontLabels,datasets:[
+         {label:'Plan %',data:frontLabels.map(k=>DATA.fronts[k].cumPlan*100),backgroundColor:'rgba(0,119,182,.35)',borderColor:'#0077b6',borderWidth:1},
+         {label:'Actual %',data:frontLabels.map(k=>DATA.fronts[k].cumActual*100),backgroundColor:frontLabels.map(k=>DATA.fronts[k].cumActual>=DATA.fronts[k].cumPlan?'rgba(10,158,138,.6)':'rgba(224,123,32,.6)'),borderColor:'#e07b20',borderWidth:1}
+       ]},
+       options:{responsive:true,maintainAspectRatio:false,scales:{y:{min:0,max:105,ticks:{callback:v=>v+'%'}}}}
+      });
+
+      const top=DATA.facilities.slice().sort((a,b)=>a.variance-b.variance).slice(0,12);
+      new Chart(document.getElementById('facilityChart'),{
+       type:'bar',
+       data:{labels:top.map(x=>x.name),datasets:[{label:'Variance %',data:top.map(x=>x.variance),backgroundColor:top.map(x=>x.variance<-20?'rgba(214,40,57,.6)':'rgba(224,123,32,.6)')}]},
+       options:{indexAxis:'y',responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{ticks:{callback:v=>v+'%'}}}}
+      });
+      return;
+    }catch(e){
+      console.warn('Chart.js failed; using dashboard fallback charts.',e);
+    }
+  }
+  renderFrontFallback();
+  renderFacilityFallback();
+}
+
+const pt=document.getElementById('procRows');
+DATA.procurement.forEach(x=>{
+ pt.innerHTML += `<div style="display:flex;align-items:center;gap:10px;margin:10px 0">
+ <div style="width:235px;font-size:11px">${x.name}</div>
+ <div style="flex:1"><div class="bar"><div class="fill" style="width:${x.actual}%;background:var(--gold)"></div></div></div>
+ <div style="width:52px;text-align:right;font-weight:700">${x.actual.toFixed(2)}%</div></div>`;
 });
 
-/* ── S-CURVE ── */
-(()=>{
-  const wks=[1,10,20,30,40,50,60,70,80,90,100,110,120,129,140,147,155,162,164,167,168,169];
-  const pl= [1,3, 7,12,18,26,35,44,54,62, 70, 76, 82, 87, 91,93.2,96.5,98.5,98.75,99.1,99.34,99.49];
-  const ac= [1,3, 7,12,18,26,35,44,53,61, 68, 73, 78, 82, 85,87.2,89.5,91.3,91.65,92.15,92.30,92.47];
-  const bl= [1,3, 7,12,17,25,33,42,51,59, 67, 74, 80, 86, 89,93.2,96,  98.5,98.75,99.1,99.34,99.49];
-  new Chart(document.getElementById('scurveChart'),{type:'line',
-    data:{labels:wks.map(x=>'Wk'+x),datasets:[
-      {label:'Baseline',data:bl,borderColor:'rgba(0,60,120,0.22)',borderDash:[5,5],pointRadius:0,borderWidth:1.5,fill:false,tension:0.4},
-      {label:'Plan',   data:pl,borderColor:BL,pointRadius:2,borderWidth:2,fill:false,tension:0.4},
-      {label:'Actual', data:ac,borderColor:GD,pointRadius:3,borderWidth:2.5,
-        fill:{target:'1',above:'rgba(224,123,32,0.05)',below:'rgba(214,40,57,0.07)'},tension:0.4},
-    ]},
-    options:{responsive:true,maintainAspectRatio:false,
-      plugins:{legend:{position:'bottom',labels:{boxWidth:12,padding:14,font:{size:11}}}},
-      scales:{
-        x:{grid:{color:grid},ticks:{font:{size:9},maxTicksLimit:11}},
-        y:{grid:{color:grid},ticks:{font:{size:9},callback:v=>v+'%'},min:0,max:105}
-      }}
-  });
-})();
-
-/* ── RADAR ── */
-(()=>{
-  const lb=['Mobilization','Admin Bldg','Dining Bldg','Fire Station','Clinic','Comm Tower','Gas Station','CMS Shop','Masjid','Mat. Coord'];
-  const pl=[100,100,99.54,100,98.71,100,99.11,98.28,100,100];
-  const ac=[100,86.12,90.09,84.95,84.46,94.71,85.44,81.82,87.51,88.11];
-  new Chart(document.getElementById('radarChart'),{type:'radar',
-    data:{labels:lb,datasets:[
-      {label:'Plan %',  data:pl,borderColor:'rgba(0,119,182,0.7)',backgroundColor:'rgba(0,119,182,0.06)',pointBackgroundColor:BL,borderWidth:1.5,pointRadius:3},
-      {label:'Actual %',data:ac,borderColor:GD,backgroundColor:'rgba(224,123,32,0.08)',pointBackgroundColor:GD,borderWidth:2,pointRadius:3},
-    ]},
-    options:{responsive:true,maintainAspectRatio:false,
-      plugins:{legend:{position:'bottom',labels:{boxWidth:12,font:{size:11}}}},
-      scales:{r:{backgroundColor:'rgba(244,248,253,0.8)',
-        angleLines:{color:'rgba(0,60,120,0.08)'},grid:{color:'rgba(0,60,120,0.08)'},
-        pointLabels:{font:{size:9},color:'#3a5a7a'},
-        ticks:{backdropColor:'transparent',font:{size:8},stepSize:20},min:0,max:105}}}
-  });
-})();
-
-/* ── MANPOWER ── */
-(()=>{
-  const m=['M1','M2','M3','M4','M5','M6','M7','M8','M9','M10','M11'];
-  const p=[0,2,49,134,122,109,214,324,385,385,381];
-  const a=[0,2,49, 49, 49, 67, 67, 81, 81, 81, 81];
-  new Chart(document.getElementById('manpowerChart'),{type:'bar',
-    data:{labels:m,datasets:[
-      {label:'Plan',  data:p,backgroundColor:'rgba(0,119,182,0.32)',borderColor:BL,borderWidth:1,borderRadius:3},
-      {label:'Actual',data:a,backgroundColor:'rgba(10,158,138,0.55)',borderColor:GR,borderWidth:1,borderRadius:3},
-    ]},
-    options:{responsive:true,maintainAspectRatio:false,
-      plugins:{legend:{position:'bottom',labels:{boxWidth:10,font:{size:9},padding:8}}},
-      scales:{x:{grid:{display:false},ticks:{font:{size:9}}},
-              y:{grid:{color:grid},ticks:{font:{size:9}}}}}
-  });
-})();
-
-/* ── WEEKLY CONSTRUCTION ── */
-(()=>{
-  const wks=['Wk164','Wk165','Wk166','Wk167','Wk168','Wk169'];
-  const p=[0.28,0.20,0.15,0.15,0.48,0.31];
-  const a=[0.17,0.17,0.17,0.17,0.17,0.165];
-  new Chart(document.getElementById('weeklyChart'),{type:'bar',
-    data:{labels:wks,datasets:[
-      {label:'Plan %',  data:p,backgroundColor:'rgba(0,119,182,0.32)',borderColor:BL,borderWidth:1,borderRadius:3},
-      {label:'Actual %',data:a,backgroundColor:'rgba(224,123,32,0.55)',borderColor:GD,borderWidth:1,borderRadius:3},
-    ]},
-    options:{responsive:true,maintainAspectRatio:false,
-      plugins:{legend:{position:'bottom',labels:{boxWidth:10,font:{size:9}}}},
-      scales:{x:{grid:{display:false},ticks:{font:{size:9}}},
-              y:{grid:{color:grid},ticks:{font:{size:9},callback:v=>v+'%'}}}}
-  });
-})();
-
-/* ── BUILDING CHART (Top 16) ── */
-(()=>{
-  const top=bld.filter(b=>b.p!==null).slice(0,16);
-  new Chart(document.getElementById('buildingChart'),{type:'bar',
-    data:{
-      labels:top.map(x=>x.n.length>22?x.n.slice(0,22)+'…':x.n),
-      datasets:[
-        {label:'Plan %',  data:top.map(x=>x.p),backgroundColor:'rgba(0,119,182,0.38)',borderColor:BL,borderWidth:1,borderRadius:3},
-        {label:'Actual %',data:top.map(x=>x.a),
-          backgroundColor:top.map(x=>x.a>=x.p?'rgba(10,158,138,0.58)':x.a>=x.p-10?'rgba(224,123,32,0.58)':'rgba(214,40,57,0.58)'),
-          borderColor:top.map(x=>x.a>=x.p?GR:x.a>=x.p-10?GD:RD),borderWidth:1,borderRadius:3},
-      ]},
-    options:{indexAxis:'y',responsive:true,maintainAspectRatio:false,
-      plugins:{legend:{position:'bottom',labels:{boxWidth:10,font:{size:10}}}},
-      scales:{
-        x:{grid:{color:grid},ticks:{font:{size:9},callback:v=>v+'%'},min:0,max:112},
-        y:{grid:{display:false},ticks:{font:{size:9}}}
-      }}
-  });
-})();
-
-/* ── FRONTS CHART ── */
-(()=>{
-  const lb=['MOB & TCF','Underground','Admin Bldg','Dining Bldg','Fire Station','Clinic','CMS Bldg','Masjid','Sanitary Lift','Road Works'];
-  const fp=[100,100,100,99.54,100,98.71,98.28,100,100,100];
-  const fa=[100,99.37,86.12,90.09,84.95,84.46,81.82,87.51,66.55,49.65];
-  new Chart(document.getElementById('frontsChart'),{type:'bar',
-    data:{labels:lb,datasets:[
-      {label:'Cum Plan %',  data:fp,backgroundColor:'rgba(0,119,182,0.38)',borderColor:BL,borderWidth:1,borderRadius:4},
-      {label:'Cum Actual %',data:fa,
-        backgroundColor:fa.map((v,i)=>v>=fp[i]?'rgba(10,158,138,0.58)':v>=fp[i]-10?'rgba(224,123,32,0.58)':'rgba(214,40,57,0.58)'),
-        borderColor:fa.map((v,i)=>v>=fp[i]?GR:v>=fp[i]-10?GD:RD),borderWidth:1,borderRadius:4},
-    ]},
-    options:{responsive:true,maintainAspectRatio:false,
-      plugins:{legend:{position:'bottom',labels:{boxWidth:10,font:{size:10}}}},
-      scales:{
-        x:{grid:{display:false},ticks:{font:{size:8},maxRotation:28}},
-        y:{grid:{color:grid},ticks:{font:{size:9},callback:v=>v+'%'},min:0,max:115}
-      }}
-  });
-})();
-
-/* ── ENGINEERING DONUT ── */
-(()=>{
-  new Chart(document.getElementById('engDonut'),{type:'doughnut',
-    data:{labels:['Mobilization','30% Design','60% Design','90% Design','IFC Package'],
-      datasets:[{data:[300,9048,28120,29349,5266],
-        backgroundColor:['rgba(10,158,138,0.82)','rgba(0,180,216,0.82)','rgba(0,119,182,0.82)','rgba(224,123,32,0.82)','rgba(214,40,57,0.68)'],
-        borderColor:'#fff',borderWidth:3}]},
-    options:{responsive:true,maintainAspectRatio:false,cutout:'65%',
-      plugins:{
-        legend:{position:'bottom',labels:{boxWidth:10,font:{size:9},padding:8}},
-        tooltip:{callbacks:{label:c=>`${c.label}: ${c.raw.toLocaleString()} hrs`}}
-      }}
-  });
-})();
-
-/* ── ANIMATE BARS ── */
-window.addEventListener('load',()=>{
-  setTimeout(()=>{
-    document.querySelectorAll('.pbar-fill,.proc-fill').forEach(el=>{
-      const t=el.style.width;el.style.width='0';
-      setTimeout(()=>{el.style.width=t;},100);
-    });
-  },350);
+const tb=document.querySelector('#facilityTable tbody');
+DATA.facilities.forEach((x,i)=>{
+ const cls=x.variance>=0?'ok':x.variance>=-10?'warnText':'badText';
+ tb.innerHTML += `<tr><td>${i+1}</td><td><b>${x.name}</b></td><td>${x.finish}</td><td>${(x.weight*100).toFixed(2)}%</td><td>${x.plan.toFixed(2)}%</td><td class="${cls}">${x.actual.toFixed(2)}%</td><td class="${cls}">${x.variance.toFixed(2)}%</td><td>${x.spi.toFixed(3)}</td></tr>`;
 });
+
+function exportKPI(){
+ const rows=[['SOW KPI','Current KPI / Status','Source','Assessment']];
+ document.querySelectorAll('#kpiTable tbody tr').forEach(tr=>{
+   rows.push([...tr.children].map(td=>td.innerText.replace(/\n/g,' ').trim()));
+ });
+ const csv=rows.map(r=>r.map(v=>`"${String(v).replace(/"/g,'""')}"`).join(',')).join('\n');
+ const blob=new Blob([csv],{type:'text/csv;charset=utf-8;'});
+ const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=`RIYAS_NGL_KPI_Report_Wk${DATA.week}.csv`; a.click(); URL.revokeObjectURL(a.href);
+}
+
+renderCharts();
+renderCFIHOS();
 </script>
 </body>
 </html>
